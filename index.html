@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>动态路线图平台 | 動的コースマップ</title>
+  <style>
+    :root {
+      --bg-body: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-deep: #0b1222;
+      --border: #334155;
+      --border-light: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --emerald: #22c55e;
+      --danger: #ef4444;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ==================== 顶部导航栏 ==================== */
+    header {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand > div { min-width: 0; }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 课程切换下拉与删除按钮 */
+    .course-switcher-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px 4px 2px 8px;
+      gap: 4px;
+    }
+
+    .course-select {
+      background: transparent;
+      color: var(--text-main);
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 4px;
+      outline: none;
+      cursor: pointer;
+      max-width: 190px;
+    }
+
+    .course-select option {
+      background: var(--bg-panel);
+      color: var(--text-main);
+    }
+
+    .icon-btn-danger {
+      border: none;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s;
+    }
+
+    .icon-btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-import {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28);
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .btn-import:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    /* 语言切换分段开关 */
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover { color: var(--text-main); }
+
+    .lang-btn.active {
+      background: var(--cyan);
+      color: #082f49;
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+    }
+
+    .guide-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .guide-toggle-btn:hover { background: #273549; color: #fff; }
+
+    .guide-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+    }
+
+    .guide-dot.off { background: #64748b; }
+
+    /* ==================== 主容器布局 ==================== */
+    main {
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    main, .left-col, .sidebar, .stage-list {
+      min-width: 0;
+      overflow-anchor: none;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 实时驾驶提示横幅 */
+    .tip-banner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-height: 88px;
+      box-shadow: 0 10px 25px rgba(2, 6, 23, 0.35);
+    }
+
+    .stage-num-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--cyan);
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tip-content { flex: 1; min-width: 0; }
+
+    .tip-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tip-title-row h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .maneuver-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .tip-desc {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    /* SVG 地图卡片 */
+    .map-card {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      box-shadow: 0 14px 32px rgba(2, 6, 23, 0.45);
+      overflow: hidden;
+    }
+
+    #courseSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      background: #131d30;
+      user-select: none;
+    }
+
+    /* 悬浮转向灯状态 HUD 仪表盘 */
+    .signal-hud {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(11, 18, 34, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(71, 85, 105, 0.75);
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .signal-hud.state-turn {
+      border-color: rgba(245, 158, 11, 0.7);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.28);
+    }
+
+    .signal-hud.state-cancel {
+      border-color: rgba(34, 197, 94, 0.75);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.3);
+    }
+
+    .hud-arrow {
+      font-size: 0.92rem;
+      color: #475569;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .hud-arrow.active {
+      color: var(--amber);
+      text-shadow: 0 0 10px rgba(245, 158, 11, 0.9);
+      animation: blinker 0.48s infinite;
+    }
+
+    .hud-status {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #94a3b8;
+      white-space: nowrap;
+      min-width: 126px;
+      text-align: center;
+    }
+
+    .signal-hud.state-turn .hud-status { color: #fde68a; }
+    .signal-hud.state-cancel .hud-status { color: #4ade80; }
+
+    @keyframes blinker {
+      0%, 48% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+
+    .blink-svg { animation: blinker 0.48s infinite; }
+
+    /* ==================== 播放控制栏 ==================== */
+    .controls-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.35);
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scrubber-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      width: 42px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .scrubber-wrap {
+      position: relative;
+      flex: 1;
+      height: 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    .signal-ticks-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 8px;
+      pointer-events: none;
+      border-radius: 999px;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .signal-tick {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background: rgba(245, 158, 11, 0.78);
+      border-radius: 2px;
+    }
+
+    input[type="range"]#scrubber {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]#scrubber::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.85);
+    }
+
+    input[type="range"]#scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #0f172a;
+      margin-top: -5px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]#scrubber::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+    .stage-counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      width: 48px;
+      flex-shrink: 0;
+    }
+
+    .controls-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--cyan);
+      color: #082f49;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-primary:hover { background: #7dd3fc; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #273549;
+      color: #e2e8f0;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-secondary:hover { background: #334155; color: #fff; }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .speed-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 0 6px;
+    }
+
+    .speed-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .speed-btn:hover { color: #fff; }
+
+    .speed-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* ==================== 右侧阶段侧边栏 ==================== */
+    .sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      max-height: 740px;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.4);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-header h3 { font-size: 0.94rem; font-weight: 700; color: #fff; }
+    .sidebar-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+
+    .keep-left-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--bg-deep);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+
+    .stage-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .stage-list::-webkit-scrollbar { width: 6px; }
+    .stage-list::-webkit-scrollbar-track { background: var(--bg-deep); border-radius: 999px; }
+    .stage-list::-webkit-scrollbar-thumb { background: #475569; border-radius: 999px; }
+
+    .stage-item {
+      width: 100%;
+      text-align: left;
+      background: rgba(11, 18, 34, 0.55);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+
+    .stage-item:hover { background: rgba(51, 65, 85, 0.55); border-color: #64748b; }
+
+    .stage-item.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.14);
+    }
+
+    .stage-item-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: #334155;
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .stage-item.active .stage-item-num { background: var(--cyan); color: #082f49; }
+    .stage-item-body { flex: 1; min-width: 0; }
+    .stage-item-title { font-size: 0.84rem; font-weight: 700; color: #f1f5f9; margin-bottom: 2px; }
+    .stage-item-action { font-size: 0.74rem; color: #94a3b8; }
+    .stage-item.active .stage-item-action { color: #bae6fd; }
+
+    /* ==================== 导入模态框 ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 { font-size: 1rem; font-weight: 700; }
+
+    .modal-close {
+      border: none;
+      background: #334155;
+      color: #cbd5e1;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-close:hover { background: #475569; color: #fff; }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px 0;
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .modal-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s;
+    }
+
+    .modal-tab:hover { color: #fff; }
+
+    .modal-tab.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-main);
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .form-input:focus, .form-textarea:focus { border-color: var(--cyan); }
+
+    .form-textarea {
+      min-height: 190px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      resize: vertical;
+    }
+
+    .error-box {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+
+    .error-box.show { display: block; }
+
+    /* 图片描点画布 */
+    .trace-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1000 / 680;
+      background: var(--bg-deep);
+      border: 1.5px dashed var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      cursor: crosshair;
+    }
+
+    #traceSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .trace-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      pointer-events: none;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .signal-radio-group {
+      display: inline-flex;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .sig-tag-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .sig-tag-btn.active {
+      background: var(--amber);
+      color: #0f172a;
+    }
+
+    .sig-tag-btn.active[data-sig="none"] {
+      background: var(--cyan);
+      color: #082f49;
+    }
+
+    .code-block {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      color: #bae6fd;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.55;
+      margin: 10px 0;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 90;
+      background: #0b1222;
+      color: #f8fafc;
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      header { position: static; }
+      .header-inner { padding: 10px 12px; gap: 8px; }
+      .brand-sub { font-size: 0.7rem; }
+      .header-actions { width: 100%; gap: 6px; }
+      .course-select { max-width: 150px; font-size: 0.76rem; }
+      .btn-import { padding: 6px 10px; font-size: 0.75rem; }
+      .lang-btn { padding: 4px 8px; font-size: 0.74rem; }
+      .guide-toggle-btn { padding: 6px 9px; font-size: 0.72rem; }
+      main { padding: 10px 10px 24px; gap: 12px; }
+      .tip-banner { padding: 12px; gap: 10px; min-height: 118px; }
+      .map-card { padding: 6px; }
+      .controls-card { padding: 12px; }
+      .speed-group { width: 100%; justify-content: space-between; }
+      .signal-hud { top: 10px; left: 10px; padding: 4px 9px; gap: 6px; }
+      .hud-status { font-size: 0.68rem; min-width: 84px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航栏 -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+          </svg>
+        </div>
+        <div>
+          <h1>
+            <span id="appTitle">动态路线图平台</span>
+            <span id="appBadge" class="brand-badge">无线1课程</span>
+          </h1>
+          <div id="appSub" class="brand-sub">支持多地图导入 · 左右转向灯回正自动取消 · GitHub Pages 就绪</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- 路线切换下拉框 -->
+        <div class="course-switcher-wrap">
+          <select id="courseSelect" class="course-select" aria-label="Select course"></select>
+          <button id="deleteCourseBtn" class="icon-btn-danger" type="button" title="Delete" style="display:none;">✕</button>
+        </div>
+
+        <!-- 导入地图按钮 -->
+        <button id="openImportBtn" class="btn-import" type="button">
+          <span>+</span>
+          <span id="importBtnText">导入地图</span>
+        </button>
+
+        <!-- 中 / 日语言切换开关 -->
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button id="langZhBtn" class="lang-btn active" type="button">中文</button>
+          <button id="langJaBtn" class="lang-btn" type="button">日本語</button>
+        </div>
+
+        <!-- 全程引导线开关 -->
+        <button id="toggleGuideBtn" class="guide-toggle-btn" type="button">
+          <span id="guideDot" class="guide-dot"></span>
+          <span id="guideBtnText">引导线：开</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 左侧：提示横幅 + SVG 地图 + 播放控制 -->
+    <section class="left-col">
+      <div class="tip-banner">
+        <div id="stageBadge" class="stage-num-badge">1</div>
+        <div class="tip-content">
+          <div class="tip-title-row">
+            <h2 id="stageTitle">発着点出发</h2>
+            <span id="maneuverTag" class="maneuver-tag">右灯出库 → 右转入外周</span>
+          </div>
+          <p id="stageTip" class="tip-desc"></p>
+        </div>
+      </div>
+
+      <div class="map-card">
+        <!-- 悬浮转向灯状态 HUD -->
+        <div id="signalHud" class="signal-hud">
+          <span id="hudLeftArrow" class="hud-arrow">◀</span>
+          <span id="hudStatusText" class="hud-status">直行（指示灯关闭）</span>
+          <span id="hudRightArrow" class="hud-arrow">▶</span>
+        </div>
+
+        <svg id="courseSvg" viewBox="0 0 1000 680" aria-label="Dynamic Route Map">
+          <defs>
+            <filter id="glowCyan" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+            <filter id="glowAmber" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2.8" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+            <linearGradient id="headlightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+            </linearGradient>
+            <pattern id="zebraV" width="14" height="8" patternUnits="userSpaceOnUse">
+              <rect x="0" y="0" width="14" height="4" fill="#e2e8f0" opacity="0.85" />
+            </pattern>
+            <pattern id="zebraH" width="8" height="14" patternUnits="userSpaceOnUse">
+              <rect x="0" y="0" width="4" height="14" fill="#e2e8f0" opacity="0.85" />
+            </pattern>
+            <pattern id="obstacleHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" fill="rgba(245, 158, 11, 0.24)" />
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#f59e0b" stroke-width="2.4" />
+            </pattern>
+          </defs>
+
+          <!-- 动态背景层 (内置矢量地图或用户导入图片) -->
+          <g id="mapBackgroundLayer"></g>
+
+          <!-- 全程虚线引导路径 -->
+          <path id="guideRoute" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-dasharray="7,7" opacity="0.32" stroke-linecap="round" stroke-linejoin="round" />
+
+          <!-- 动态高亮行驶轨迹 -->
+          <path id="routePath" fill="none" stroke="#38bdf8" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowCyan)" />
+
+          <!-- 起点脉冲标记 -->
+          <g id="startMarker" transform="translate(702, 250)">
+            <circle r="7" fill="#22c55e" opacity="0.35">
+              <animate attributeName="r" values="7;15;7" dur="2s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.45;0.05;0.45" dur="2s" repeatCount="indefinite" />
+            </circle>
+            <circle r="5" fill="#22c55e" stroke="#ecfdf5" stroke-width="1.5" />
+          </g>
+
+          <!-- 俯视动画车辆 (带前/后左右独立转向灯) -->
+          <g id="carGroup" transform="translate(702, 250) rotate(-90)">
+            <polygon points="12,-7 42,-16 42,16 12,7" fill="url(#headlightGrad)" />
+            <rect x="-15" y="-9" width="30" height="18" rx="5" fill="#020617" opacity="0.55" transform="translate(1, 2)" />
+            <rect x="-15" y="-9" width="30" height="18" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2" />
+            <rect x="-8" y="-6.5" width="15" height="13" rx="3" fill="#1e293b" />
+            <rect x="-4" y="-5" width="7" height="10" rx="2" fill="#e2e8f0" />
+            <rect x="-15.5" y="-7.5" width="2.2" height="4" rx="1" fill="#ef4444" />
+            <rect x="-15.5" y="3.5" width="2.2" height="4" rx="1" fill="#ef4444" />
+            <g id="carLeftBlinker" opacity="0">
+              <circle cx="13" cy="-8.5" r="3.2" fill="#f59e0b" filter="url(#glowAmber)" />
+              <circle cx="-13" cy="-8.5" r="2.6" fill="#f59e0b" filter="url(#glowAmber)" />
+            </g>
+            <g id="carRightBlinker" opacity="0">
+              <circle cx="13" cy="8.5" r="3.2" fill="#f59e0b" filter="url(#glowAmber)" />
+              <circle cx="-13" cy="8.5" r="2.6" fill="#f59e0b" filter="url(#glowAmber)" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 播放控制栏 -->
+      <div class="controls-card">
+        <div class="scrubber-row">
+          <span id="progressPercent" class="scrubber-label">0%</span>
+          <div class="scrubber-wrap">
+            <div id="signalTicksLayer" class="signal-ticks-layer"></div>
+            <input id="scrubber" type="range" min="0" max="1000" value="0" aria-label="Route timeline" />
+          </div>
+          <span id="stageCounter" class="stage-counter">1 / 11</span>
+        </div>
+
+        <div class="controls-bottom">
+          <div class="btn-group">
+            <button id="playPauseBtn" class="btn-primary" type="button">
+              <svg id="playIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="pauseIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="playPauseText">暂停</span>
+            </button>
+
+            <button id="restartBtn" class="btn-secondary" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span id="restartText">重播</span>
+            </button>
+          </div>
+
+          <div class="speed-group">
+            <span id="speedLabel" class="speed-label">速度</span>
+            <button data-speed="0.5" class="speed-btn" type="button">0.5x</button>
+            <button data-speed="1" class="speed-btn active" type="button">1x</button>
+            <button data-speed="1.5" class="speed-btn" type="button">1.5x</button>
+            <button data-speed="2" class="speed-btn" type="button">2x</button>
+          </div>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item">
+            <span class="legend-swatch" style="background:#38bdf8;"></span>
+            <span id="legendTrail">已行驶轨迹</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background:#f59e0b;"></span>
+            <span id="legendSignal">转向灯开启区间（进度条琥珀色刻度）</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background:#22c55e;"></span>
+            <span id="legendCancel">回正自动取消</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：阶段导航列表 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h3 id="sidebarTitle">路线阶段导航</h3>
+          <div id="sidebarSub" class="sidebar-sub">点击任意阶段跳转 · 空格键暂停/播放</div>
+        </div>
+        <span id="keepLeftPill" class="keep-left-pill">左侧通行</span>
+      </div>
+      <div id="stageList" class="stage-list"></div>
+    </aside>
+  </main>
+
+  <!-- ==================== 导入与扩展模态框 ==================== -->
+  <div id="importModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">导入 / 管理其他地图</h3>
+        <button id="closeModalBtn" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="tabJson" id="tabBtnJson" type="button">JSON 导入/导出</button>
+        <button class="modal-tab" data-tab="tabTrace" id="tabBtnTrace" type="button">图片描点快速创建</button>
+        <button class="modal-tab" data-tab="tabRepo" id="tabBtnRepo" type="button">仓库 / URL 接口说明</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: JSON 导入 -->
+        <div id="tabJson" class="tab-pane active">
+          <div id="jsonErrorBox" class="error-box"></div>
+          <div class="form-row">
+            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+            <button id="uploadJsonBtn" class="btn-secondary" type="button">📂 上传 .json 文件</button>
+            <button id="downloadTemplateBtn" class="btn-secondary" type="button">⬇ 下载标准模板 JSON</button>
+            <button id="exportCurrentBtn" class="btn-secondary" type="button">📤 导出当前地图 JSON</button>
+          </div>
+          <textarea id="jsonTextarea" class="form-textarea" placeholder='在此粘贴地图 JSON（需包含 id, title, routePath, stages）...'></textarea>
+          <div class="form-row" style="margin-top:12px; justify-content:flex-end;">
+            <button id="confirmJsonImportBtn" class="btn-primary" type="button">✓ 验证并导入地图</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: 图片描点快速创建 -->
+        <div id="tabTrace" class="tab-pane">
+          <div id="traceErrorBox" class="error-box"></div>
+          <div class="form-row">
+            <input type="file" id="traceImgInput" accept="image/png,image/jpeg,image/webp" style="display:none;" />
+            <button id="uploadTraceImgBtn" class="btn-secondary" type="button">🖼 上传地图底图 (PNG/JPG)</button>
+            <input id="traceNameZh" class="form-input" style="flex:1; min-width:150px;" placeholder="中文名称 (例: 無線2コース)" />
+            <input id="traceNameJa" class="form-input" style="flex:1; min-width:150px;" placeholder="日本語名 (例: 無線2コース)" />
+          </div>
+
+          <div class="form-row" style="justify-content:space-between;">
+            <div class="signal-radio-group" id="traceSignalGroup">
+              <button type="button" class="sig-tag-btn active" data-sig="none" id="sigNoneBtn">直行点</button>
+              <button type="button" class="sig-tag-btn" data-sig="left" id="sigLeftBtn">◀ 左转点</button>
+              <button type="button" class="sig-tag-btn" data-sig="right" id="sigRightBtn">▶ 右转点</button>
+            </div>
+            <div class="btn-group">
+              <button id="traceUndoBtn" class="btn-secondary" type="button">↩ 撤销</button>
+              <button id="traceClearBtn" class="btn-secondary" type="button">🗑 清空</button>
+            </div>
+          </div>
+
+          <div class="trace-canvas-wrap" id="traceCanvasWrap">
+            <div class="trace-placeholder" id="tracePlaceholder">
+              请先上传一张路线图图片，然后依次在图片上点击描点生成动态路线
+            </div>
+            <svg id="traceSvg" viewBox="0 0 1000 680">
+              <image id="traceBgImg" x="0" y="0" width="1000" height="680" preserveAspectRatio="xMidYMid meet" />
+              <path id="tracePreviewPath" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              <g id="tracePointsGroup"></g>
+            </svg>
+          </div>
+
+          <div class="form-row" style="justify-content:flex-end;">
+            <button id="traceExportJsonBtn" class="btn-secondary" type="button">📤 导出为 JSON (用于提交仓库)</button>
+            <button id="traceCreateBtn" class="btn-primary" type="button">✨ 生成并立即加载</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: 仓库 / URL 自动加载接口 -->
+        <div id="tabRepo" class="tab-pane">
+          <p id="repoIntroText" style="font-size:0.84rem; color:#cbd5e1; margin-bottom:10px;">
+            本页面已内置 3 种零配置扩展接口，将 index.html 推送到 GitHub Pages 后即可自动生效：
+          </p>
+          <div class="code-block" id="repoSnippet">1. GitHub 仓库目录结构 (自动发现 ./courses/manifest.json):
+├── index.html
+└── courses/
+    ├── manifest.json       # ["courses/musen2.json", "courses/karimen1.json"]
+    ├── musen2.json
+    └── karimen1.json
+
+2. URL 参数直达指定路线:
+https://&lt;username&gt;.github.io/&lt;repo&gt;/?course=courses/musen2.json
+
+3. 全局 JS 注册接口 (外部脚本动态注入):
+window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</div>
+          <div class="form-row" style="justify-content:flex-end;">
+            <button id="copyRepoSnippetBtn" class="btn-secondary" type="button">📋 复制配置示例</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 轻量提示 -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =====================================================================
+     * 1. 中日双语 UI 词典
+     * ===================================================================== */
+    const I18N = {
+      zh: {
+        appTitle: "动态路线图平台",
+        appSub: "支持多地图导入 · 左右转向灯回正自动取消 · GitHub Pages 就绪",
+        importBtn: "导入地图",
+        guideOn: "引导线：开",
+        guideOff: "引导线：关",
+        play: "播放",
+        pause: "暂停",
+        restart: "重播",
+        speed: "速度",
+        sidebarTitle: "路线阶段导航",
+        sidebarSub: "点击任意阶段跳转 · 空格键暂停/播放",
+        keepLeft: "左侧通行",
+        legendTrail: "已行驶轨迹",
+        legendSignal: "转向灯开启区间（进度条琥珀色刻度）",
+        legendCancel: "回正自动取消",
+        hudStraight: "直行（指示灯关闭）",
+        hudLeftOn: "左转向灯 ON",
+        hudRightOn: "右转向灯 ON",
+        hudCancelled: "✓ 指示灯已回正取消",
+        modalTitle: "导入 / 管理其他地图",
+        tabJson: "JSON 导入/导出",
+        tabTrace: "图片描点快速创建",
+        tabRepo: "仓库 / URL 接口说明",
+        uploadJson: "📂 上传 .json 文件",
+        downloadTemplate: "⬇ 下载标准模板 JSON",
+        exportCurrent: "📤 导出当前地图 JSON",
+        confirmImport: "✓ 验证并导入地图",
+        uploadImg: "🖼 上传地图底图 (PNG/JPG)",
+        sigNone: "直行点",
+        sigLeft: "◀ 左转点",
+        sigRight: "▶ 右转点",
+        undo: "↩ 撤销",
+        clear: "🗑 清空",
+        tracePlaceholder: "请先上传一张路线图图片，然后依次在图片上点击描点生成动态路线",
+        traceExport: "📤 导出为 JSON (用于提交仓库)",
+        traceCreate: "✨ 生成并立即加载",
+        repoIntro: "本页面已内置 3 种零配置扩展接口，将 index.html 推送到 GitHub Pages 后即可自动生效：",
+        copySnippet: "📋 复制配置示例",
+        toastCopied: "已复制到剪贴板",
+        toastImported: "地图导入成功！",
+        toastDeleted: "已删除自定义地图",
+        toastQuota: "图片较大，已加载到当前会话（未写入本地缓存）",
+        errJsonFormat: "JSON 格式无效，请检查括号与引号。",
+        errJsonFields: "缺少必要字段：必须包含 id、title、routePath（或各阶段的 pathD）以及 stages 数组。",
+        errTraceMin: "请至少上传图片并在图上点击 2 个以上的路径点。"
+      },
+      ja: {
+        appTitle: "動的コースマップ",
+        appSub: "複数マップ対応 · ウインカー自動消灯 · GitHub Pages 対応",
+        importBtn: "マップ追加",
+        guideOn: "案内線：ON",
+        guideOff: "案内線：OFF",
+        play: "再生",
+        pause: "一時停止",
+        restart: "最初から",
+        speed: "速度",
+        sidebarTitle: "走行ステップ一覧",
+        sidebarSub: "クリックで区間移動 · スペースキーで再生/停止",
+        keepLeft: "左側通行",
+        legendTrail: "走行済み軌跡",
+        legendSignal: "ウインカー点灯区間（琥珀色マーク）",
+        legendCancel: "回正による自動消灯",
+        hudStraight: "直進（消灯）",
+        hudLeftOn: "左ウインカー点灯",
+        hudRightOn: "右ウインカー点灯",
+        hudCancelled: "✓ ウインカー自動消灯（回正）",
+        modalTitle: "マップのインポート / 作成",
+        tabJson: "JSON インポート/出力",
+        tabTrace: "画像トレースで作成",
+        tabRepo: "リポジトリ / URL 連携",
+        uploadJson: "📂 .json を読み込む",
+        downloadTemplate: "⬇ テンプレートDL",
+        exportCurrent: "📤 現在のマップを出力",
+        confirmImport: "✓ 検証してインポート",
+        uploadImg: "🖼 背景画像をアップロード",
+        sigNone: "直進点",
+        sigLeft: "◀ 左折点",
+        sigRight: "▶ 右折点",
+        undo: "↩ 戻す",
+        clear: "🗑 クリア",
+        tracePlaceholder: "コース画像をアップロード後、ルートに沿ってクリックして点を配置してください",
+        traceExport: "📤 JSONとして出力 (リポジトリ用)",
+        traceCreate: "✨ 作成して読み込む",
+        repoIntro: "以下の3つの拡張インターフェースを内蔵しており、GitHub Pagesへ公開するだけで利用できます：",
+        copySnippet: "📋 設定例をコピー",
+        toastCopied: "クリップボードにコピーしました",
+        toastImported: "マップを読み込みました！",
+        toastDeleted: "カスタムマップを削除しました",
+        toastQuota: "画像サイズが大きいため一時セッションのみに読み込みました",
+        errJsonFormat: "JSON形式が正しくありません。",
+        errJsonFields: "必須フィールド（id, title, routePath, stages）が不足しています。",
+        errTraceMin: "画像をアップロードし、2点以上のルートポイントを指定してください。"
+      }
+    };
+
+    /* =====================================================================
+     * 2. 内置默认地图：無線1コース (viewBox 0 0 1000 680)
+     * ===================================================================== */
+    const MUSEN1_SVG_MARKUP = `
+      <rect x="0" y="0" width="1000" height="680" fill="#131d30" />
+      <!-- 场区外廓 -->
+      <path d="M 28 138 L 650 56 L 964 222 L 964 646 L 34 646 Z" fill="#1a263b" stroke="#334155" stroke-width="2" />
+
+      <!-- 顶部坂道 / 待机区 -->
+      <g>
+        <path d="M 102 106 L 642 66 L 642 98 L 102 122 Z" fill="#25334a" stroke="#475569" stroke-width="1.5" />
+        <line x1="120" y1="112" x2="624" y2="82" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6,6" />
+        <g stroke="#cbd5e1" stroke-width="1.5">
+          <line x1="230" y1="98" x2="230" y2="116" />
+          <line x1="250" y1="96" x2="250" y2="114" />
+          <line x1="270" y1="94" x2="270" y2="112" />
+          <line x1="382" y1="86" x2="382" y2="104" />
+          <line x1="402" y1="84" x2="402" y2="102" />
+        </g>
+        <rect x="572" y="70" width="14" height="28" fill="url(#zebraV)" />
+      </g>
+
+      <!-- 柏油主道路网 (左侧通行双车道宽度) -->
+      <g fill="none" stroke="#283548" stroke-linecap="round" stroke-linejoin="round">
+        <!-- 外周道路 -->
+        <path d="M 120 148 L 695 148 L 905 258 L 905 548 Q 905 598 855 598 L 120 598 Q 70 598 70 548 L 70 198 Q 70 148 120 148 Z" stroke-width="56" />
+        <!-- 中央幹線 -->
+        <line x1="70" y1="365" x2="905" y2="365" stroke-width="44" />
+        <!-- 中左縦道路 -->
+        <line x1="320" y1="148" x2="320" y2="598" stroke-width="34" />
+        <!-- 中右縦道路 (贯穿十字路口至上外周) -->
+        <line x1="570" y1="148" x2="570" y2="598" stroke-width="36" />
+        <!-- 発着点通道 -->
+        <line x1="702" y1="148" x2="702" y2="365" stroke-width="34" />
+        <!-- 下侧 S字コース (①/④ → ②) -->
+        <path d="M 328 468 Q 328 488 348 496 Q 366 504 372 526 Q 380 550 412 548 Q 442 546 458 522 Q 474 498 502 502 Q 526 506 530 535 L 530 598" stroke-width="26" />
+        <!-- クランク (① → ② 出口至右下外周) -->
+        <path d="M 816 365 L 816 446 L 734 446 L 734 500 L 892 500 Q 905 500 905 548" stroke-width="26" />
+      </g>
+
+      <!-- 道路中心虚线 -->
+      <g fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="7,7" opacity="0.62">
+        <path d="M 120 148 L 695 148 L 905 258 L 905 548 Q 905 598 855 598 L 120 598 Q 70 598 70 548 L 70 198 Q 70 148 120 148 Z" />
+        <line x1="98" y1="365" x2="880" y2="365" />
+        <line x1="320" y1="176" x2="320" y2="570" />
+        <line x1="570" y1="176" x2="570" y2="570" />
+      </g>
+
+      <!-- 内部场地块与编号 -->
+      <g>
+        <!-- 左上 ④ 方向変換块 -->
+        <rect x="104" y="182" width="194" height="156" rx="14" fill="#1e293b" stroke="#475569" stroke-width="1.6" />
+        <path d="M 104 260 L 266 260 M 162 260 L 162 312 L 204 312 L 204 260" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,3" />
+        <circle cx="130" cy="208" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="130" y="212" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">4</text>
+
+        <!-- 中上 ① 8の字块 + 障害物(斜线箱) -->
+        <rect x="342" y="182" width="204" height="156" rx="14" fill="#1e293b" stroke="#475569" stroke-width="1.6" />
+        <circle cx="418" cy="262" r="26" fill="none" stroke="#64748b" stroke-width="2" />
+        <circle cx="478" cy="262" r="26" fill="none" stroke="#64748b" stroke-width="2" />
+        <circle cx="366" cy="208" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="366" y="212" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">1</text>
+        <!-- 障害物 (斜线矩形，位于①上方内侧车道边) -->
+        <rect x="408" y="160" width="38" height="17" rx="3" fill="url(#obstacleHatch)" stroke="#f59e0b" stroke-width="1.6" />
+        <text x="427" y="200" fill="#fcd34d" font-size="10.5" font-weight="700" text-anchor="middle">障害物</text>
+
+        <!-- 中右上 ⑧ 块 -->
+        <rect x="594" y="182" width="84" height="156" rx="14" fill="#1e293b" stroke="#475569" stroke-width="1.6" />
+        <path d="M 632 222 L 632 308 L 678 308" fill="none" stroke="#475569" stroke-width="1.4" />
+        <circle cx="620" cy="204" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="620" y="208" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">8</text>
+
+        <!-- 右上 発着点 + ⑤ 区域 -->
+        <path d="M 722 186 L 856 254 Q 872 264 872 284 L 872 326 Q 872 338 858 338 L 722 338 Z" fill="#1e293b" stroke="#475569" stroke-width="1.6" />
+        <!-- 3辆発着点停车位（最左侧车位正对 x=702 起终点通道） -->
+        <g fill="#334155" stroke="#38bdf8" stroke-width="1.2">
+          <rect x="695" y="236" width="14" height="28" rx="3.5" fill="rgba(34, 197, 94, 0.22)" stroke="#22c55e" stroke-width="1.5" />
+          <rect x="726" y="236" width="14" height="28" rx="3.5" />
+          <rect x="748" y="236" width="14" height="28" rx="3.5" />
+        </g>
+        <text x="729" y="282" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">発着点</text>
+        <circle cx="848" cy="316" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="848" y="320" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">5</text>
+
+        <!-- 左下 ⑦ / ⑤ / ⑧ + 一本橋 -->
+        <rect x="104" y="394" width="194" height="170" rx="14" fill="#1e293b" stroke="#475569" stroke-width="1.6" />
+        <line x1="176" y1="394" x2="176" y2="564" stroke="#475569" stroke-width="1.4" />
+        <path d="M 206 438 L 244 438 L 244 468 L 206 468 L 206 498 L 244 498" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,3" />
+        <!-- 一本橋 -->
+        <line x1="274" y1="410" x2="274" y2="548" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+        <line x1="264" y1="454" x2="284" y2="454" stroke="#94a3b8" stroke-width="1.5" />
+        <circle cx="130" cy="418" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="130" y="422" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">7</text>
+        <circle cx="206" cy="418" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="206" y="422" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">5</text>
+        <circle cx="212" cy="542" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="212" y="546" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">8</text>
+
+        <!-- 中下 上侧 S字 ②（参考地形，本路线不进） -->
+        <rect x="342" y="394" width="198" height="66" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.6" />
+        <path d="M 358 424 Q 394 452 436 426 Q 478 400 520 434" fill="none" stroke="#64748b" stroke-width="2" />
+        <circle cx="394" cy="412" r="11" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="394" y="416" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">2</text>
+
+        <!-- 中下 下侧 S字コース标注 (① / ④ / ②) -->
+        <text x="442" y="482" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">S字コース</text>
+        <circle cx="396" cy="512" r="10.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4" />
+        <text x="396" y="516" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="middle">1</text>
+        <circle cx="356" cy="554" r="10.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="356" y="558" fill="#e2e8f0" font-size="10.5" font-weight="700" text-anchor="middle">4</text>
+        <circle cx="546" cy="542" r="10.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="546" y="546" fill="#e2e8f0" font-size="10.5" font-weight="700" text-anchor="middle">2</text>
+
+        <!-- 右下 クランク (① / ②) 与下方直道岛 -->
+        <rect x="602" y="394" width="194" height="36" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.4" />
+        <rect x="602" y="462" width="114" height="52" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.4" />
+        <rect x="606" y="522" width="256" height="44" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+        <line x1="654" y1="544" x2="774" y2="544" stroke="#64748b" stroke-width="2" />
+        <text x="774" y="476" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">クランク</text>
+        <circle cx="786" cy="412" r="10.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4" />
+        <text x="786" y="416" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="middle">1</text>
+        <circle cx="678" cy="492" r="10.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+        <text x="678" y="496" fill="#e2e8f0" font-size="10.5" font-weight="700" text-anchor="middle">2</text>
+      </g>
+
+      <!-- 横断歩道与中央十字路口中心菱形 -->
+      <g>
+        <!-- 右上斜路斑马线 -->
+        <g transform="translate(804, 205) rotate(28)"><rect x="-8" y="-27" width="16" height="54" fill="url(#zebraV)" /></g>
+        <!-- 中央十字路口四周4条斑马线 -->
+        <rect x="528" y="344" width="14" height="42" fill="url(#zebraV)" />
+        <rect x="598" y="344" width="14" height="42" fill="url(#zebraV)" />
+        <rect x="552" y="324" width="36" height="14" fill="url(#zebraH)" />
+        <rect x="552" y="394" width="36" height="14" fill="url(#zebraH)" />
+        <!-- 十字路口中心 ◇ 标记 -->
+        <polygon points="570,358 577,365 570,372 563,365" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+      </g>
+    `;
+
+    const BUILTIN_MUSEN1 = {
+      id: "musen1",
+      isBuiltIn: true,
+      title: { zh: "無線1コース (标准路线)", ja: "無線1コース (標準)" },
+      viewBox: "0 0 1000 680",
+      backgroundType: "svg",
+      svgMarkup: MUSEN1_SVG_MARKUP,
+      stages: [
+        {
+          id: 1,
+          pathD: "M 702 250 L 702 152 Q 702 132 722 142 L 898 236 Q 920 248 920 274 L 920 325",
+          localSignals: [{ dir: "right", start: 0.02, cancel: 0.34 }],
+          title: { zh: "発着点出发 → 右上外周顺时针", ja: "発着点出発 → 外周（右上斜路）" },
+          maneuver: { zh: "右灯出库 → 右转入外周外道", ja: "右合図で発進 → 外周へ右折" },
+          tip: {
+            zh: "起步前确认后视镜与右后方死角，打右转向灯北上出库并右转进入上外周外侧车道，通过右上斜路斑马线后沿右外周南下。",
+            ja: "ミラーと右後方の目視確認後、右ウインカーで発進し外周外側へ右折。斜めの横断歩道を通過して右外周を南下します。"
+          }
+        },
+        {
+          id: 2,
+          pathD: "M 920 325 L 920 359 Q 920 379 900 379 L 130 379",
+          localSignals: [{ dir: "right", start: 0.01, cancel: 0.11 }],
+          title: { zh: "右外周右转 → 中央幹線（西行直进）", ja: "外周右端右折 → 中央幹線（西進）" },
+          maneuver: { zh: "右转入中央干线 → 直穿十字路口", ja: "中央幹線へ右折 → 交差点直進" },
+          tip: {
+            zh: "提前30米打右转向灯并减速，右转进入中央干线西行车道（靠左行驶），回正后灯灭；直行通过中央十字路口（斑马线）及纵路。",
+            ja: "30m手前から右ウインカーで減速し、中央幹線（西行き）へ右折。回正消灯後、中央交差点と縦道路を直進します。"
+          }
+        },
+        {
+          id: 3,
+          pathD: "M 130 379 L 104 379 Q 84 379 84 399 L 84 544 Q 84 584 124 584 L 520 584",
+          localSignals: [{ dir: "left", start: 0.01, cancel: 0.13 }],
+          title: { zh: "左外周内道左转（⑦→⑧）→ 下外周东行", ja: "左外周内回り左折（⑦→⑧）→ 下外周東進" },
+          maneuver: { zh: "左转沿⑦南下 → 绕⑧沿下外周东行", ja: "⑦沿いへ左折 → ⑧を回り下外周へ" },
+          tip: {
+            zh: "到达中央干线西端前打左转向灯，左转进入左外周内侧车道沿⑦南下，回正消灯；顺弯道经⑧拐入下外周内道向东行驶。",
+            ja: "中央幹線西端で左ウインカーを出し、⑦沿いの内回りへ左折（回正消灯）。⑧のカーブに沿って下外周内回りを東進します。"
+          }
+        },
+        {
+          id: 4,
+          pathD: "M 520 584 L 541 584 Q 561 584 561 564 L 561 371 Q 561 351 581 351 L 650 351",
+          localSignals: [
+            { dir: "left", start: 0.01, cancel: 0.20 },
+            { dir: "right", start: 0.56, cancel: 0.86 }
+          ],
+          title: { zh: "中右纵路北上 → 中央十字路口右转", ja: "中右縦道路北上 → 中央交差点右折" },
+          maneuver: { zh: "左转入纵路北上 → 路口右转东行", ja: "縦道路へ左折 → 交差点で東へ右折" },
+          tip: {
+            zh: "经过S字下方后打左灯左转进入②右侧纵路北上；接近中央十字路口提前打右灯，注意中心菱形标记与斑马线，右转切入中央干线东行。",
+            ja: "②の右側縦道路へ左ウインカーで左折北上。中央交差点手前で右ウインカーを出し、中心菱形と横断歩道に注意して東へ右折します。"
+          }
+        },
+        {
+          id: 5,
+          pathD: "M 650 351 L 866 351 Q 888 351 888 329 L 888 286 Q 888 264 868 253 L 704 166 Q 694 162 680 162 L 510 162",
+          localSignals: [{ dir: "left", start: 0.22, cancel: 0.44 }],
+          title: { zh: "⑤处左转入外周内道 → 过斜路西行", ja: "⑤左折で外周内回り → 斜路通過・西進" },
+          maneuver: { zh: "⑤左转逆时针 → 经発着点上方西行", ja: "⑤から内回り左折 → 発着点上を西進" },
+          tip: {
+            zh: "沿中央干线东行至⑤处打左转向灯，左转进入外周内侧车道逆时针行驶，通过右上斜路斑马线并经発着点与⑧上方直行向西。",
+            ja: "中央幹線を東進し⑤で左ウインカーを出して外周内回りへ。斜めの横断歩道を通過し、発着点と⑧の上側を西へ進みます。"
+          }
+        },
+        {
+          id: 6,
+          pathD: "M 510 162 L 472 162 Q 456 162 444 150 Q 427 137 410 150 Q 398 162 382 162 L 124 162 Q 84 162 84 202 L 84 338 Q 84 358 104 358 L 490 358",
+          localSignals: [
+            { dir: "right", start: 0.01, cancel: 0.08 },
+            { dir: "left", start: 0.09, cancel: 0.16 },
+            { dir: "left", start: 0.50, cancel: 0.65 }
+          ],
+          title: { zh: "障害物回避（①上方）→ ④绕回中央幹線", ja: "障害物回避（①上）→ ④から中央幹線へ" },
+          maneuver: { zh: "右灯避障 → 左灯回道 → ④左转东行", ja: "右合図で回避 → 左合図で復帰 → ④左折" },
+          tip: {
+            zh: "遇到①上方障害物提前打右灯向右绕行，越过后打左灯返回左侧车道；经④沿左上弯道南下后打左灯左转重新进入中央干线东行。",
+            ja: "①上の障害物手前で右合図を出して側方通過し、通過後は左合図で元の進路へ。④のカーブを回り左合図で中央幹線東行きへ左折します。"
+          }
+        },
+        {
+          id: 7,
+          pathD: "M 490 358 L 796 358 Q 816 358 816 378 L 816 432 Q 816 446 802 446 L 748 446 Q 734 446 734 460 L 734 486 Q 734 500 748 500 L 870 500",
+          localSignals: [{ dir: "right", start: 0.36, cancel: 0.56 }],
+          title: { zh: "中央幹線直穿 → 右转入 ① クランク", ja: "中央幹線直進 → ①クランク進入・通過" },
+          maneuver: { zh: "直穿十字路口 → 右转进入直角弯", ja: "交差点直進 → クランク右折進入" },
+          tip: {
+            zh: "沿中央干线直行穿过中央十字路口，过発着点下方后打右转向灯右转进入①クランク；弯内极低速控制内轮差依次右、左、左通过。",
+            ja: "中央交差点を直進し、発着点下を通過後に右ウインカーで①クランクへ右折進入。内輪差に注意し徐行で右・左・左と通過します。"
+          }
+        },
+        {
+          id: 8,
+          pathD: "M 870 500 Q 920 500 920 548 Q 920 614 855 614 L 120 614 Q 54 614 54 548 L 54 198 Q 54 132 120 132 L 275 132",
+          localSignals: [{ dir: "right", start: 0.01, cancel: 0.13 }],
+          title: { zh: "クランク脱出 → 外周顺时针巡航", ja: "クランク脱出 → 外周右回り周回" },
+          maneuver: { zh: "右转入下外周外道 → 下·左·上外周", ja: "下外周へ右折 → 外周を順方向周回" },
+          tip: {
+            zh: "驶出クランク时确认左右来车，打右转向灯沿右下大弯汇入下外周外侧车道，回正消灯；沿下、左、上外周顺时针平稳加速巡航。",
+            ja: "クランク出口で左右を確認し右ウインカーで下外周外側へ合流（回正消灯）。下・左・上外周を順方向にスムーズに周回します。"
+          }
+        },
+        {
+          id: 9,
+          pathD: "M 275 132 L 308 132 Q 328 132 328 152 L 328 468 Q 328 488 348 496 Q 366 504 372 526 Q 380 550 412 548 Q 442 546 458 522 Q 474 498 502 502 Q 526 506 530 535 L 530 584",
+          localSignals: [
+            { dir: "right", start: 0.01, cancel: 0.14 },
+            { dir: "left", start: 0.53, cancel: 0.72 }
+          ],
+          title: { zh: "中左纵路右转南下 → 下侧 S字（①/④→②）", ja: "中左縦道路へ右折 → 下側S字通過" },
+          maneuver: { zh: "右转南下直穿 → 左切入下侧S字弯", ja: "縦道路右折直進 → 下側S字へ進入" },
+          tip: {
+            zh: "上外周打右灯右转入中左纵路南下（回正消灯），直穿中央干线并经过上侧②左侧；提前打左灯缓慢切入下侧S字弯（①/④→②）低速通过。",
+            ja: "上外周から右合図で中左縦道路へ右折し中央幹線を直進横断。上側②の横を通過後、左合図で下側S字（①/④→②）へ徐行進入します。"
+          }
+        },
+        {
+          id: 10,
+          pathD: "M 530 584 Q 530 606 508 606 L 120 606 Q 62 606 62 548 L 62 198 Q 62 140 120 140 L 692 140 Q 704 140 716 146 L 892 240 Q 912 251 912 276 L 912 325",
+          localSignals: [{ dir: "right", start: 0.005, cancel: 0.055 }],
+          title: { zh: "S字脱出右转 → 外周顺时针再周回", ja: "S字脱出右折 → 外周再周回（右上斜路）" },
+          maneuver: { zh: "右转入下外周 → 直过上外周及斜路", ja: "下外周へ右折 → 外周をもう一周" },
+          tip: {
+            zh: "驶出S字弯后打右转向灯右转汇入下外周外道（回正消灯）；沿下、左、上外周顺时针再绕一圈，直穿纵路与発着点上方并过右上斜路斑马线。",
+            ja: "S字出口で右ウインカーを出して下外周へ右折（回正消灯）。外周をもう一周し、縦道路と発着点上を直進して右上斜路を通過します。"
+          }
+        },
+        {
+          id: 11,
+          pathD: "M 912 325 L 912 352 Q 912 372 892 372 L 722 372 Q 702 372 702 352 L 702 250",
+          localSignals: [
+            { dir: "right", start: 0.01, cancel: 0.20 },
+            { dir: "right", start: 0.45, cancel: 0.75 },
+            { dir: "left", start: 0.80, cancel: 0.99 }
+          ],
+          title: { zh: "右外周右转 → 归着発着点・停車", ja: "外周右端右折 → 発着点へ帰着・停車" },
+          maneuver: { zh: "右转入干线 → 右转入库 → 左灯停车", ja: "幹線へ右折 → 発着点へ右折 → 左寄せ停車" },
+          tip: {
+            zh: "沿右外周南下打右灯右转入中央干线西行，回正后立即再打右灯右转北上进入発着点通道；接近终点车位时打左灯靠左平稳停车。",
+            ja: "右外周から右合図で中央幹線西行きへ右折し、すぐ右合図で発着点通路へ右折北上。ゴール手前で左合図を出し左寄せで停車します。"
+          }
+        }
+      ]
+    };
+
+    /* =====================================================================
+     * 3. 核心状态与 DOM 引用
+     * ===================================================================== */
+    const STORAGE_KEY = "dynamic_route_map_custom_courses_v1";
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    const coursesMap = new Map();
+    let activeCourse = null;
+    let currentLang = "zh";
+    let totalLength = 0;
+    let stageRanges = [];
+    let signalZones = [];
+    let currentDist = 0;
+    let isPlaying = true;
+    let speedMultiplier = 1;
+    let lastTimestamp = null;
+    let activeStageIdx = -1;
+    let showGuide = true;
+    const BASE_SPEED_PX_PER_SEC = 148;
+    const CANCEL_FLASH_WINDOW = 0.022;
+
+    // 主界面 DOM
+    const courseSvg = document.getElementById("courseSvg");
+    const mapBackgroundLayer = document.getElementById("mapBackgroundLayer");
+    const guideRoute = document.getElementById("guideRoute");
+    const routePath = document.getElementById("routePath");
+    const startMarker = document.getElementById("startMarker");
+    const carGroup = document.getElementById("carGroup");
+    const carLeftBlinker = document.getElementById("carLeftBlinker");
+    const carRightBlinker = document.getElementById("carRightBlinker");
+    const signalHud = document.getElementById("signalHud");
+    const hudLeftArrow = document.getElementById("hudLeftArrow");
+    const hudRightArrow = document.getElementById("hudRightArrow");
+    const hudStatusText = document.getElementById("hudStatusText");
+    const signalTicksLayer = document.getElementById("signalTicksLayer");
+    const courseSelect = document.getElementById("courseSelect");
+    const deleteCourseBtn = document.getElementById("deleteCourseBtn");
+    const stageBadge = document.getElementById("stageBadge");
+    const stageTitle = document.getElementById("stageTitle");
+    const maneuverTag = document.getElementById("maneuverTag");
+    const stageTip = document.getElementById("stageTip");
+    const stageListEl = document.getElementById("stageList");
+    const scrubber = document.getElementById("scrubber");
+    const progressPercent = document.getElementById("progressPercent");
+    const stageCounter = document.getElementById("stageCounter");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const playPauseText = document.getElementById("playPauseText");
+    const restartBtn = document.getElementById("restartBtn");
+    const toggleGuideBtn = document.getElementById("toggleGuideBtn");
+    const guideDot = document.getElementById("guideDot");
+    const guideBtnText = document.getElementById("guideBtnText");
+    const langZhBtn = document.getElementById("langZhBtn");
+    const langJaBtn = document.getElementById("langJaBtn");
+    const speedBtns = document.querySelectorAll(".speed-btn");
+    const toastEl = document.getElementById("toast");
+
+    // 模态框与描点器 DOM
+    const importModal = document.getElementById("importModal");
+    const jsonErrorBox = document.getElementById("jsonErrorBox");
+    const jsonTextarea = document.getElementById("jsonTextarea");
+    const jsonFileInput = document.getElementById("jsonFileInput");
+    const traceErrorBox = document.getElementById("traceErrorBox");
+    const traceImgInput = document.getElementById("traceImgInput");
+    const traceBgImg = document.getElementById("traceBgImg");
+    const tracePlaceholder = document.getElementById("tracePlaceholder");
+    const traceSvg = document.getElementById("traceSvg");
+    const tracePreviewPath = document.getElementById("tracePreviewPath");
+    const tracePointsGroup = document.getElementById("tracePointsGroup");
+    const traceNameZh = document.getElementById("traceNameZh");
+    const traceNameJa = document.getElementById("traceNameJa");
+
+    let traceImageDataUrl = "";
+    let tracePoints = [];
+    let traceCurrentSig = "none";
+    let toastTimer = null;
+
+    /* =====================================================================
+     * 4. 工具函数
+     * ===================================================================== */
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+    }
+
+    function getLocalized(val, fallback = "") {
+      if (!val) return fallback;
+      if (typeof val === "string") return val;
+      return val[currentLang] || val.zh || val.ja || fallback;
+    }
+
+    function downloadJsonFile(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(I18N[currentLang].toastCopied);
+      } catch (e) { /* ignore */ }
+      document.body.removeChild(ta);
+    }
+
+    /* =====================================================================
+     * 5. 课程管理与渲染引擎
+     * ===================================================================== */
+    function registerCourse(courseObj, { persist = false, activate = false } = {}) {
+      if (!courseObj || !courseObj.id) return false;
+      coursesMap.set(courseObj.id, courseObj);
+      if (persist && !courseObj.isBuiltIn) {
+        saveCustomCoursesToStorage();
+      }
+      refreshCourseSelect();
+      if (activate) {
+        loadCourseById(courseObj.id);
+      }
+      return true;
+    }
+
+    function saveCustomCoursesToStorage() {
+      const customList = Array.from(coursesMap.values()).filter(c => !c.isBuiltIn && !c.fromManifest);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customList));
+      } catch (e) {
+        showToast(I18N[currentLang].toastQuota);
+      }
+    }
+
+    function loadCustomCoursesFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const list = JSON.parse(raw);
+        if (Array.isArray(list)) {
+          list.forEach(c => {
+            if (c && c.id) coursesMap.set(c.id, c);
+          });
+        }
+      } catch (e) { /* ignore corrupt storage */ }
+    }
+
+    function refreshCourseSelect() {
+      courseSelect.innerHTML = "";
+      coursesMap.forEach(course => {
+        const opt = document.createElement("option");
+        opt.value = course.id;
+        opt.textContent = getLocalized(course.title, course.id);
+        if (activeCourse && activeCourse.id === course.id) {
+          opt.selected = true;
+        }
+        courseSelect.appendChild(opt);
+      });
+      const canDelete = activeCourse && !activeCourse.isBuiltIn && !activeCourse.fromManifest;
+      deleteCourseBtn.style.display = canDelete ? "inline-flex" : "none";
+    }
+
+    function loadCourseById(id) {
+      const course = coursesMap.get(id);
+      if (!course) return;
+      activeCourse = course;
+      activeStageIdx = -1;
+      currentDist = 0;
+
+      // 更新 viewBox 与背景层
+      courseSvg.setAttribute("viewBox", course.viewBox || "0 0 1000 680");
+      mapBackgroundLayer.innerHTML = "";
+
+      if (course.backgroundType === "image" && course.imageUrl) {
+        const img = document.createElementNS(svgNS, "image");
+        img.setAttribute("href", course.imageUrl);
+        img.setAttribute("x", "0");
+        img.setAttribute("y", "0");
+        img.setAttribute("width", "1000");
+        img.setAttribute("height", "680");
+        img.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        mapBackgroundLayer.appendChild(img);
+      } else if (course.svgMarkup) {
+        mapBackgroundLayer.innerHTML = course.svgMarkup;
+      } else {
+        mapBackgroundLayer.innerHTML = `<rect x="0" y="0" width="1000" height="680" fill="#131d30" />`;
+      }
+
+      // 构建路径、阶段区间与转向灯区间
+      let combinedD = "";
+      stageRanges = [];
+      signalZones = [];
+
+      const hasPerStagePath = Array.isArray(course.stages) && course.stages.length > 0 && course.stages.every(s => s.pathD);
+
+      if (hasPerStagePath) {
+        let cumulative = 0;
+        course.stages.forEach((stage, idx) => {
+          const tempPath = document.createElementNS(svgNS, "path");
+          tempPath.setAttribute("d", stage.pathD);
+          const segLen = tempPath.getTotalLength();
+          stageRanges.push({ ...stage, startDist: cumulative, endDist: cumulative + segLen, length: segLen });
+          cumulative += segLen;
+          if (idx === 0) combinedD += stage.pathD;
+          else combinedD += " " + stage.pathD.replace(/^M\s+[\d.-]+\s+[\d.-]+\s*/i, "");
+        });
+      } else {
+        combinedD = course.routePath || "M 100 340 L 900 340";
+      }
+
+      guideRoute.setAttribute("d", combinedD);
+      routePath.setAttribute("d", combinedD);
+      totalLength = routePath.getTotalLength() || 1;
+      routePath.style.strokeDasharray = `${totalLength}`;
+      routePath.style.strokeDashoffset = `${totalLength}`;
+
+      // 若没有按阶段 pathD，则按比例均分或使用 startRatio/endRatio
+      if (!hasPerStagePath) {
+        const list = Array.isArray(course.stages) && course.stages.length > 0
+          ? course.stages
+          : [{ id: 1, title: course.title, maneuver: { zh: "全程路线", ja: "全ルート" }, tip: { zh: "沿规划路线行驶。", ja: "ルートに沿って走行します。" } }];
+        list.forEach((st, idx) => {
+          const sRatio = typeof st.startRatio === "number" ? st.startRatio : idx / list.length;
+          const eRatio = typeof st.endRatio === "number" ? st.endRatio : (idx + 1) / list.length;
+          stageRanges.push({
+            ...st,
+            id: st.id || idx + 1,
+            startDist: sRatio * totalLength,
+            endDist: eRatio * totalLength,
+            length: (eRatio - sRatio) * totalLength
+          });
+        });
+      }
+
+      // 构建全局转向灯区间
+      if (Array.isArray(course.signals) && course.signals.length > 0) {
+        signalZones = course.signals.map(s => ({ dir: s.dir, start: s.start, cancel: s.cancel }));
+      } else {
+        stageRanges.forEach(st => {
+          if (Array.isArray(st.localSignals)) {
+            st.localSignals.forEach(sig => {
+              signalZones.push({
+                dir: sig.dir,
+                start: (st.startDist + sig.start * st.length) / totalLength,
+                cancel: (st.startDist + sig.cancel * st.length) / totalLength
+              });
+            });
+          }
+        });
+      }
+
+      // 起点脉冲标记定位
+      const startPt = routePath.getPointAtLength(0);
+      startMarker.setAttribute("transform", `translate(${startPt.x.toFixed(1)}, ${startPt.y.toFixed(1)})`);
+
+      document.getElementById("appBadge").textContent = getLocalized(course.title, course.id);
+      refreshCourseSelect();
+      renderSignalTicks();
+      renderStageList();
+      updateCarAtDistance(0);
+      setPlaying(true);
+    }
+
+    function renderSignalTicks() {
+      signalTicksLayer.innerHTML = "";
+      signalZones.forEach(z => {
+        const tick = document.createElement("div");
+        tick.className = "signal-tick";
+        tick.style.left = `${(z.start * 100).toFixed(2)}%`;
+        tick.style.width = `${Math.max((z.cancel - z.start) * 100, 0.6).toFixed(2)}%`;
+        signalTicksLayer.appendChild(tick);
+      });
+    }
+
+    function renderStageList() {
+      stageListEl.innerHTML = "";
+      stageRanges.forEach((stage, idx) => {
+        const btn = document.createElement("button");
+        btn.id = `stage-item-${idx}`;
+        btn.type = "button";
+        btn.className = "stage-item" + (idx === activeStageIdx ? " active" : "");
+        btn.innerHTML = `
+          <span class="stage-item-num">${stage.id}</span>
+          <div class="stage-item-body">
+            <div class="stage-item-title">${getLocalized(stage.title, `Stage ${stage.id}`)}</div>
+            <div class="stage-item-action">${getLocalized(stage.maneuver, "")}</div>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          currentDist = stage.startDist + 0.5;
+          updateCarAtDistance(currentDist);
+        });
+        stageListEl.appendChild(btn);
+      });
+    }
+
+    function evaluateSignalState(ratio) {
+      for (let i = 0; i < signalZones.length; i++) {
+        const z = signalZones[i];
+        if (ratio >= z.start && ratio <= z.cancel) return { mode: "turn", dir: z.dir };
+      }
+      for (let i = 0; i < signalZones.length; i++) {
+        const z = signalZones[i];
+        if (ratio > z.cancel && ratio <= z.cancel + CANCEL_FLASH_WINDOW) return { mode: "cancel" };
+      }
+      return { mode: "off" };
+    }
+
+    function updateSignalVisuals(ratio) {
+      const t = I18N[currentLang];
+      const state = evaluateSignalState(ratio);
+
+      carLeftBlinker.classList.remove("blink-svg");
+      carRightBlinker.classList.remove("blink-svg");
+      carLeftBlinker.setAttribute("opacity", "0");
+      carRightBlinker.setAttribute("opacity", "0");
+
+      signalHud.classList.remove("state-turn", "state-cancel");
+      hudLeftArrow.classList.remove("active");
+      hudRightArrow.classList.remove("active");
+
+      if (state.mode === "turn") {
+        signalHud.classList.add("state-turn");
+        if (state.dir === "left") {
+          carLeftBlinker.setAttribute("opacity", "1");
+          carLeftBlinker.classList.add("blink-svg");
+          hudLeftArrow.classList.add("active");
+          hudStatusText.textContent = t.hudLeftOn;
+        } else {
+          carRightBlinker.setAttribute("opacity", "1");
+          carRightBlinker.classList.add("blink-svg");
+          hudRightArrow.classList.add("active");
+          hudStatusText.textContent = t.hudRightOn;
+        }
+      } else if (state.mode === "cancel") {
+        signalHud.classList.add("state-cancel");
+        hudStatusText.textContent = t.hudCancelled;
+      } else {
+        hudStatusText.textContent = t.hudStraight;
+      }
+    }
+
+    function updateCarAtDistance(dist) {
+      const clamped = Math.max(0, Math.min(dist, totalLength));
+      const pt = routePath.getPointAtLength(clamped);
+      const eps = 3.5;
+      const p1 = routePath.getPointAtLength(Math.max(0, clamped - eps));
+      const p2 = routePath.getPointAtLength(Math.min(totalLength, clamped + eps));
+      const angleDeg = Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI);
+
+      carGroup.setAttribute("transform", `translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)}) rotate(${angleDeg.toFixed(2)})`);
+      routePath.style.strokeDashoffset = `${totalLength - clamped}`;
+
+      const ratio = totalLength > 0 ? clamped / totalLength : 0;
+      scrubber.value = Math.round(ratio * 1000);
+      progressPercent.textContent = `${Math.round(ratio * 100)}%`;
+
+      updateSignalVisuals(ratio);
+
+      let idx = stageRanges.findIndex(s => clamped >= s.startDist && clamped <= s.endDist);
+      if (idx === -1) idx = stageRanges.length - 1;
+      if (idx !== activeStageIdx) {
+        activeStageIdx = idx;
+        updateActiveStageBanner(idx, true);
+      }
+    }
+
+    function scrollStageItemIntoContainer(el) {
+      if (!el || !stageListEl) return;
+      // 移动端/窄屏单列布局下，阶段列表位于地图下方，严禁自动滚动以免打断查看地图
+      if (window.matchMedia("(max-width: 1024px)").matches) return;
+      // 仅在侧边栏内部容器滚动，绝不调用 scrollIntoView() 触发整个页面卷动
+      if (stageListEl.scrollHeight <= stageListEl.clientHeight + 1) return;
+      const listRect = stageListEl.getBoundingClientRect();
+      const itemRect = el.getBoundingClientRect();
+      const topDiff = itemRect.top - listRect.top;
+      const bottomDiff = itemRect.bottom - listRect.bottom;
+      if (topDiff < 0) {
+        stageListEl.scrollTo({
+          top: Math.max(0, stageListEl.scrollTop + topDiff - 4),
+          behavior: "smooth"
+        });
+      } else if (bottomDiff > 0) {
+        stageListEl.scrollTo({
+          top: stageListEl.scrollTop + bottomDiff + 4,
+          behavior: "smooth"
+        });
+      }
+    }
+
+    function updateActiveStageBanner(idx, shouldScroll) {
+      const stage = stageRanges[idx];
+      if (!stage) return;
+      stageBadge.textContent = stage.id;
+      stageTitle.textContent = getLocalized(stage.title, `Stage ${stage.id}`);
+      maneuverTag.textContent = getLocalized(stage.maneuver, "");
+      stageTip.textContent = getLocalized(stage.tip, "");
+      stageCounter.textContent = `${idx + 1} / ${stageRanges.length}`;
+
+      stageRanges.forEach((_, i) => {
+        const el = document.getElementById(`stage-item-${i}`);
+        if (!el) return;
+        if (i === idx) {
+          el.classList.add("active");
+          if (shouldScroll) scrollStageItemIntoContainer(el);
+        } else {
+          el.classList.remove("active");
+        }
+      });
+    }
+
+    function applyLanguageUI() {
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang === "ja" ? "ja" : "zh-CN";
+      document.getElementById("appTitle").textContent = t.appTitle;
+      document.getElementById("appSub").textContent = t.appSub;
+      document.getElementById("importBtnText").textContent = t.importBtn;
+      guideBtnText.textContent = showGuide ? t.guideOn : t.guideOff;
+      playPauseText.textContent = isPlaying ? t.pause : t.play;
+      document.getElementById("restartText").textContent = t.restart;
+      document.getElementById("speedLabel").textContent = t.speed;
+      document.getElementById("sidebarTitle").textContent = t.sidebarTitle;
+      document.getElementById("sidebarSub").textContent = t.sidebarSub;
+      document.getElementById("keepLeftPill").textContent = t.keepLeft;
+      document.getElementById("legendTrail").textContent = t.legendTrail;
+      document.getElementById("legendSignal").textContent = t.legendSignal;
+      document.getElementById("legendCancel").textContent = t.legendCancel;
+
+      document.getElementById("modalTitle").textContent = t.modalTitle;
+      document.getElementById("tabBtnJson").textContent = t.tabJson;
+      document.getElementById("tabBtnTrace").textContent = t.tabTrace;
+      document.getElementById("tabBtnRepo").textContent = t.tabRepo;
+      document.getElementById("uploadJsonBtn").textContent = t.uploadJson;
+      document.getElementById("downloadTemplateBtn").textContent = t.downloadTemplate;
+      document.getElementById("exportCurrentBtn").textContent = t.exportCurrent;
+      document.getElementById("confirmJsonImportBtn").textContent = t.confirmImport;
+      document.getElementById("uploadTraceImgBtn").textContent = t.uploadImg;
+      document.getElementById("sigNoneBtn").textContent = t.sigNone;
+      document.getElementById("sigLeftBtn").textContent = t.sigLeft;
+      document.getElementById("sigRightBtn").textContent = t.sigRight;
+      document.getElementById("traceUndoBtn").textContent = t.undo;
+      document.getElementById("traceClearBtn").textContent = t.clear;
+      tracePlaceholder.textContent = t.tracePlaceholder;
+      document.getElementById("traceExportJsonBtn").textContent = t.traceExport;
+      document.getElementById("traceCreateBtn").textContent = t.traceCreate;
+      document.getElementById("repoIntroText").textContent = t.repoIntro;
+      document.getElementById("copyRepoSnippetBtn").textContent = t.copySnippet;
+
+      langZhBtn.classList.toggle("active", currentLang === "zh");
+      langJaBtn.classList.toggle("active", currentLang === "ja");
+
+      if (activeCourse) {
+        document.getElementById("appBadge").textContent = getLocalized(activeCourse.title, activeCourse.id);
+      }
+      refreshCourseSelect();
+      renderStageList();
+      if (activeStageIdx >= 0) updateActiveStageBanner(activeStageIdx, false);
+      updateSignalVisuals(totalLength > 0 ? currentDist / totalLength : 0);
+    }
+
+    function setPlaying(playing) {
+      isPlaying = playing;
+      const t = I18N[currentLang];
+      playIcon.style.display = playing ? "none" : "block";
+      pauseIcon.style.display = playing ? "block" : "none";
+      playPauseText.textContent = playing ? t.pause : t.play;
+    }
+
+    function animate(timestamp) {
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+      lastTimestamp = timestamp;
+      if (isPlaying && totalLength > 0) {
+        currentDist += BASE_SPEED_PX_PER_SEC * speedMultiplier * dt;
+        if (currentDist >= totalLength) {
+          currentDist = totalLength;
+          setPlaying(false);
+        }
+        updateCarAtDistance(currentDist);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    /* =====================================================================
+     * 6. 导入接口逻辑 (Tab 1 JSON / Tab 2 图片描点 / Tab 3 仓库自动加载)
+     * ===================================================================== */
+    function validateAndImportJson(rawText) {
+      jsonErrorBox.classList.remove("show");
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (e) {
+        jsonErrorBox.textContent = I18N[currentLang].errJsonFormat;
+        jsonErrorBox.classList.add("show");
+        return;
+      }
+
+      const hasPath = Boolean(parsed.routePath) || (Array.isArray(parsed.stages) && parsed.stages.some(s => s.pathD));
+      if (!parsed.id || !parsed.title || !hasPath || !Array.isArray(parsed.stages)) {
+        jsonErrorBox.textContent = I18N[currentLang].errJsonFields;
+        jsonErrorBox.classList.add("show");
+        return;
+      }
+
+      parsed.isBuiltIn = false;
+      registerCourse(parsed, { persist: true, activate: true });
+      importModal.classList.remove("open");
+      showToast(I18N[currentLang].toastImported);
+    }
+
+    // Tab 2: 图片描点构建平滑路径
+    function buildTraceSvgPath(pts) {
+      if (pts.length === 0) return "";
+      if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+      let d = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const xc = (pts[i].x + pts[i + 1].x) / 2;
+        const yc = (pts[i].y + pts[i + 1].y) / 2;
+        d += ` Q ${pts[i].x} ${pts[i].y}, ${xc.toFixed(1)} ${yc.toFixed(1)}`;
+      }
+      const last = pts[pts.length - 1];
+      d += ` L ${last.x} ${last.y}`;
+      return d;
+    }
+
+    function renderTracePreview() {
+      tracePreviewPath.setAttribute("d", buildTraceSvgPath(tracePoints));
+      tracePointsGroup.innerHTML = "";
+      tracePoints.forEach((p, idx) => {
+        const c = document.createElementNS(svgNS, "circle");
+        c.setAttribute("cx", p.x);
+        c.setAttribute("cy", p.y);
+        c.setAttribute("r", "7");
+        c.setAttribute("fill", p.signal === "none" ? "#38bdf8" : "#f59e0b");
+        c.setAttribute("stroke", "#0f172a");
+        c.setAttribute("stroke-width", "2");
+        tracePointsGroup.appendChild(c);
+
+        const txt = document.createElementNS(svgNS, "text");
+        txt.setAttribute("x", p.x);
+        txt.setAttribute("y", p.y - 11);
+        txt.setAttribute("fill", "#f8fafc");
+        txt.setAttribute("font-size", "12");
+        txt.setAttribute("font-weight", "700");
+        txt.setAttribute("text-anchor", "middle");
+        txt.textContent = p.signal === "left" ? `${idx + 1}◀` : p.signal === "right" ? `${idx + 1}▶` : `${idx + 1}`;
+        tracePointsGroup.appendChild(txt);
+      });
+    }
+
+    function buildCourseFromTrace() {
+      traceErrorBox.classList.remove("show");
+      if (!traceImageDataUrl || tracePoints.length < 2) {
+        traceErrorBox.textContent = I18N[currentLang].errTraceMin;
+        traceErrorBox.classList.add("show");
+        return null;
+      }
+
+      const pathD = buildTraceSvgPath(tracePoints);
+      const nameZh = traceNameZh.value.trim() || "自定义路线图";
+      const nameJa = traceNameJa.value.trim() || nameZh;
+      const id = "custom_" + Date.now();
+
+      // 根据描点转向标记自动生成转向灯区间
+      const signals = [];
+      const n = tracePoints.length - 1;
+      tracePoints.forEach((p, idx) => {
+        if (p.signal !== "none") {
+          const center = idx / n;
+          const start = Math.max(0, center - 0.06);
+          const cancel = Math.min(1, center + 0.04);
+          signals.push({ dir: p.signal, start: Number(start.toFixed(3)), cancel: Number(cancel.toFixed(3)) });
+        }
+      });
+
+      const stages = tracePoints.slice(0, -1).map((p, idx) => {
+        const nextSig = tracePoints[idx + 1].signal;
+        return {
+          id: idx + 1,
+          startRatio: Number((idx / n).toFixed(3)),
+          endRatio: Number(((idx + 1) / n).toFixed(3)),
+          title: { zh: `第 ${idx + 1} 段路线`, ja: `区間 ${idx + 1}` },
+          maneuver: {
+            zh: nextSig === "left" ? "前方左转" : nextSig === "right" ? "前方右转" : "直行通过",
+            ja: nextSig === "left" ? "前方左折" : nextSig === "right" ? "前方右折" : "直進"
+          },
+          tip: {
+            zh: `从路径点 ${idx + 1} 行驶至点 ${idx + 2}，注意观察周边交通与转向灯提示。`,
+            ja: `ポイント ${idx + 1} から ${idx + 2} へ走行します。安全確認とウインカーに注意してください。`
+          }
+        };
+      });
+
+      return {
+        id,
+        title: { zh: nameZh, ja: nameJa },
+        viewBox: "0 0 1000 680",
+        backgroundType: "image",
+        imageUrl: traceImageDataUrl,
+        routePath: pathD,
+        stages,
+        signals
+      };
+    }
+
+    // Tab 3: 自动加载 ./courses/manifest.json 与 ?course=... URL 参数
+    async function autoDiscoverRepoCourses() {
+      if (window.location.protocol === "file:") return;
+
+      // 1. 尝试读取 ./courses/manifest.json
+      try {
+        const res = await fetch("./courses/manifest.json");
+        if (res.ok) {
+          const manifest = await res.json();
+          if (Array.isArray(manifest)) {
+            for (const path of manifest) {
+              try {
+                const cRes = await fetch(path);
+                if (cRes.ok) {
+                  const cObj = await cRes.json();
+                  cObj.fromManifest = true;
+                  registerCourse(cObj, { persist: false, activate: false });
+                }
+              } catch (e) { /* skip broken item */ }
+            }
+          }
+        }
+      } catch (e) { /* manifest.json not present, fail silently */ }
+
+      // 2. 检查 URL 参数 ?course=courses/xxx.json
+      const params = new URLSearchParams(window.location.search);
+      const courseUrl = params.get("course");
+      if (courseUrl) {
+        try {
+          const res = await fetch(courseUrl);
+          if (res.ok) {
+            const cObj = await res.json();
+            cObj.fromManifest = true;
+            registerCourse(cObj, { persist: false, activate: true });
+          }
+        } catch (e) { /* ignore */ }
+      }
+    }
+
+    // 暴露全局 JS 扩展接口
+    window.RouteMapApp = {
+      registerCourse: (courseObj) => registerCourse(courseObj, { persist: false, activate: false }),
+      loadCourseById,
+      getCourses: () => Array.from(coursesMap.values())
+    };
+
+    /* =====================================================================
+     * 7. 事件监听绑定
+     * ===================================================================== */
+    courseSelect.addEventListener("change", (e) => loadCourseById(e.target.value));
+
+    deleteCourseBtn.addEventListener("click", () => {
+      if (!activeCourse || activeCourse.isBuiltIn || activeCourse.fromManifest) return;
+      coursesMap.delete(activeCourse.id);
+      saveCustomCoursesToStorage();
+      loadCourseById("musen1");
+      showToast(I18N[currentLang].toastDeleted);
+    });
+
+    langZhBtn.addEventListener("click", () => { currentLang = "zh"; applyLanguageUI(); });
+    langJaBtn.addEventListener("click", () => { currentLang = "ja"; applyLanguageUI(); });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (!isPlaying && currentDist >= totalLength - 1) currentDist = 0;
+      setPlaying(!isPlaying);
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentDist = 0;
+      updateCarAtDistance(0);
+      setPlaying(true);
+    });
+
+    scrubber.addEventListener("input", (e) => {
+      currentDist = (Number(e.target.value) / 1000) * totalLength;
+      updateCarAtDistance(currentDist);
+    });
+
+    toggleGuideBtn.addEventListener("click", () => {
+      showGuide = !showGuide;
+      guideRoute.style.opacity = showGuide ? "0.32" : "0";
+      guideDot.classList.toggle("off", !showGuide);
+      guideBtnText.textContent = showGuide ? I18N[currentLang].guideOn : I18N[currentLang].guideOff;
+    });
+
+    speedBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        speedMultiplier = Number(btn.dataset.speed);
+        speedBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    // 模态框开关与 Tab 切换
+    document.getElementById("openImportBtn").addEventListener("click", () => {
+      importModal.classList.add("open");
+      jsonErrorBox.classList.remove("show");
+      traceErrorBox.classList.remove("show");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => importModal.classList.remove("open"));
+    importModal.addEventListener("click", (e) => {
+      if (e.target === importModal) importModal.classList.remove("open");
+    });
+
+    document.querySelectorAll(".modal-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".modal-tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Tab 1 按钮
+    document.getElementById("uploadJsonBtn").addEventListener("click", () => jsonFileInput.click());
+    jsonFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { jsonTextarea.value = reader.result; };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("downloadTemplateBtn").addEventListener("click", () => {
+      const tpl = {
+        id: "course_example",
+        title: { zh: "示例路线 (无线2)", ja: "サンプルコース (無線2)" },
+        viewBox: "0 0 1000 680",
+        backgroundType: "svg",
+        routePath: "M 150 520 L 850 520 Q 900 520 900 470 L 900 180 Q 900 130 850 130 L 150 130",
+        stages: [
+          { id: 1, startRatio: 0, endRatio: 0.45, title: { zh: "起点直行", ja: "出発・直進" }, maneuver: { zh: "加速巡航", ja: "直進加速" }, tip: { zh: "保持在左侧车道平稳行驶。", ja: "左側車線を安定して走行します。" } },
+          { id: 2, startRatio: 0.45, endRatio: 1, title: { zh: "左转入上外周", ja: "上外周へ左折" }, maneuver: { zh: "左转向灯 → 回正取消", ja: "左ウインカー → 自動消灯" }, tip: { zh: "提前打左转向灯，回正后自动取消。", ja: "早めに左ウインカーを出し、回正で消灯します。" } }
+        ],
+        signals: [{ dir: "left", start: 0.38, cancel: 0.56 }]
+      };
+      downloadJsonFile(tpl, "course_template.json");
+    });
+
+    document.getElementById("exportCurrentBtn").addEventListener("click", () => {
+      if (!activeCourse) return;
+      const copy = { ...activeCourse };
+      delete copy.isBuiltIn;
+      delete copy.fromManifest;
+      downloadJsonFile(copy, `${copy.id || "course"}.json`);
+    });
+
+    document.getElementById("confirmJsonImportBtn").addEventListener("click", () => {
+      validateAndImportJson(jsonTextarea.value.trim());
+    });
+
+    // Tab 2 图片描点事件
+    document.getElementById("uploadTraceImgBtn").addEventListener("click", () => traceImgInput.click());
+    traceImgInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        traceImageDataUrl = reader.result;
+        traceBgImg.setAttribute("href", traceImageDataUrl);
+        tracePlaceholder.style.display = "none";
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    document.querySelectorAll(".sig-tag-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        traceCurrentSig = btn.dataset.sig;
+        document.querySelectorAll(".sig-tag-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    traceSvg.addEventListener("click", (e) => {
+      if (!traceImageDataUrl) return;
+      const rect = traceSvg.getBoundingClientRect();
+      const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000);
+      const y = Math.round(((e.clientY - rect.top) / rect.height) * 680);
+      tracePoints.push({ x, y, signal: traceCurrentSig });
+      renderTracePreview();
+    });
+
+    document.getElementById("traceUndoBtn").addEventListener("click", () => {
+      tracePoints.pop();
+      renderTracePreview();
+    });
+
+    document.getElementById("traceClearBtn").addEventListener("click", () => {
+      tracePoints = [];
+      renderTracePreview();
+    });
+
+    document.getElementById("traceCreateBtn").addEventListener("click", () => {
+      const course = buildCourseFromTrace();
+      if (!course) return;
+      registerCourse(course, { persist: true, activate: true });
+      importModal.classList.remove("open");
+      showToast(I18N[currentLang].toastImported);
+    });
+
+    document.getElementById("traceExportJsonBtn").addEventListener("click", () => {
+      const course = buildCourseFromTrace();
+      if (!course) return;
+      downloadJsonFile(course, `${course.id}.json`);
+    });
+
+    // Tab 3 复制示例
+    document.getElementById("copyRepoSnippetBtn").addEventListener("click", () => {
+      copyTextToClipboard(document.getElementById("repoSnippet").textContent);
+    });
+
+    // 空格键快捷暂停/播放（模态框关闭时生效）
+    window.addEventListener("keydown", (e) => {
+      if (importModal.classList.contains("open")) return;
+      if (e.code === "Space" && e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT" && e.target.tagName !== "SELECT") {
+        e.preventDefault();
+        if (!isPlaying && currentDist >= totalLength - 1) currentDist = 0;
+        setPlaying(!isPlaying);
+      }
+    });
+
+    /* =====================================================================
+     * 8. 启动初始化
+     * ===================================================================== */
+    window.onload = async () => {
+      registerCourse(BUILTIN_MUSEN1, { persist: false, activate: false });
+      loadCustomCoursesFromStorage();
+      loadCourseById("musen1");
+      applyLanguageUI();
+      requestAnimationFrame(animate);
+      await autoDiscoverRepoCourses();
+    };
+  </script>
+</body>
+</html>
