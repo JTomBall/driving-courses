@@ -1359,24 +1359,12 @@ window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</d
     const MUSEN1_SVG_MARKUP = `
       <rect x="0" y="0" width="1000" height="680" fill="#131d30" />
       <!-- 场区外廓 -->
-      <path d="M 28 138 L 650 56 L 964 222 L 964 646 L 34 646 Z" fill="#1a263b" stroke="#334155" stroke-width="2" />
+      <path d="M 24 138 Q 24 62 114 54 L 610 44 Q 642 44 672 64 L 966 224 L 966 646 L 32 646 Z" fill="#1a263b" stroke="#334155" stroke-width="2" />
 
-      <!-- 顶部坂道 / 待机区 -->
-      <g>
-        <path d="M 102 106 L 642 66 L 642 98 L 102 122 Z" fill="#25334a" stroke="#475569" stroke-width="1.5" />
-        <line x1="120" y1="112" x2="624" y2="82" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6,6" />
-        <g stroke="#cbd5e1" stroke-width="1.5">
-          <line x1="230" y1="98" x2="230" y2="116" />
-          <line x1="250" y1="96" x2="250" y2="114" />
-          <line x1="270" y1="94" x2="270" y2="112" />
-          <line x1="382" y1="86" x2="382" y2="104" />
-          <line x1="402" y1="84" x2="402" y2="102" />
-        </g>
-        <rect x="572" y="70" width="14" height="28" fill="url(#zebraV)" />
-      </g>
-
-      <!-- 柏油主道路网 (左侧通行双车道宽度) -->
+      <!-- 柏油主道路网 (左侧通行双车道宽度 + 顶部坂道联通) -->
       <g fill="none" stroke="#283548" stroke-linecap="round" stroke-linejoin="round">
+        <!-- 顶部坂道 (左侧外周北上切入 → 坡顶横断歩道 → 右上斜路下坡合流) -->
+        <path d="M 62 210 L 62 126 Q 62 80 112 78 L 550 76 Q 585 76 626 98 L 760 170" stroke-width="38" />
         <!-- 外周道路 -->
         <path d="M 120 148 L 695 148 L 905 258 L 905 548 Q 905 598 855 598 L 120 598 Q 70 598 70 548 L 70 198 Q 70 148 120 148 Z" stroke-width="56" />
         <!-- 中央幹線 -->
@@ -1393,12 +1381,34 @@ window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</d
         <path d="M 816 365 L 816 446 L 734 446 L 734 500 L 892 500 Q 905 500 905 548" stroke-width="26" />
       </g>
 
-      <!-- 道路中心虚线 -->
+      <!-- 坂道与上外周之间的细长分隔岛 -->
+      <rect x="176" y="101" width="414" height="12" rx="6" fill="#1a263b" stroke="#475569" stroke-width="1.3" />
+
+      <!-- 道路中心虚线与坂道刻度 -->
       <g fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="7,7" opacity="0.62">
+        <path d="M 62 190 L 62 126 Q 62 80 112 78 L 550 76 Q 585 76 626 98 L 716 146" />
         <path d="M 120 148 L 695 148 L 905 258 L 905 548 Q 905 598 855 598 L 120 598 Q 70 598 70 548 L 70 198 Q 70 148 120 148 Z" />
         <line x1="98" y1="365" x2="880" y2="365" />
         <line x1="320" y1="176" x2="320" y2="570" />
         <line x1="570" y1="176" x2="570" y2="570" />
+      </g>
+
+      <!-- 顶部坂道坡度线、坡顶斑马线与合流标识 -->
+      <g>
+        <g stroke="#cbd5e1" stroke-width="1.5" opacity="0.82">
+          <line x1="255" y1="68" x2="255" y2="85" />
+          <line x1="274" y1="68" x2="274" y2="85" />
+          <line x1="293" y1="68" x2="293" y2="85" />
+          <line x1="312" y1="68" x2="312" y2="85" />
+          <line x1="392" y1="68" x2="392" y2="85" />
+          <line x1="411" y1="68" x2="411" y2="85" />
+          <line x1="430" y1="68" x2="430" y2="85" />
+        </g>
+        <text x="352" y="64" fill="#fcd34d" font-size="10.5" font-weight="700" text-anchor="middle">坂道</text>
+        <rect x="526" y="59" width="14" height="34" fill="url(#zebraV)" />
+        <g transform="translate(658, 114) rotate(28)">
+          <polygon points="-7,-6 8,0 -7,6" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+        </g>
       </g>
 
       <!-- 内部场地块与编号 -->
@@ -1634,6 +1644,44 @@ window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</d
             zh: "沿右外周南下打右灯右转入中央干线西行，回正后立即再打右灯右转北上进入発着点通道；接近终点车位时打左灯靠左平稳停车。",
             ja: "右外周から右合図で中央幹線西行きへ右折し、すぐ右合図で発着点通路へ右折北上。ゴール手前で左合図を出し左寄せで停車します。"
           }
+        }
+      ]
+    };
+
+    const BUILTIN_MUSEN2 = {
+      id: "musen2",
+      isBuiltIn: true,
+      title: { zh: "無線2コース (含坂道)", ja: "無線2コース (坂道あり)" },
+      viewBox: "0 0 1000 680",
+      backgroundType: "svg",
+      svgMarkup: MUSEN1_SVG_MARKUP,
+      stages: [
+        ...BUILTIN_MUSEN1.stages.slice(0, 9),
+        {
+          id: 10,
+          pathD: "M 530 584 Q 530 606 508 606 L 120 606 Q 62 606 62 548 L 62 126 Q 62 80 112 78 L 235 76",
+          localSignals: [{ dir: "right", start: 0.005, cancel: 0.065 }],
+          title: { zh: "S字脱出右转 → 左外周北上进入坂道", ja: "S字脱出右折 → 左外周から坂道進入" },
+          maneuver: { zh: "右转入下外周 → 直上进入顶部坂道", ja: "下外周へ右折 → 左上外側から坂道へ" },
+          tip: {
+            zh: "驶出S字弯后打右转向灯右转汇入下外周（回正消灯）；沿左外周一直向北直行越过平路岔口，顺外侧弯道进入顶部坂道。",
+            ja: "S字出口で右ウインカーを出して下外周へ右折（回正消灯）。左外周をそのまま北上し、平路側へ曲がらず上段の坂道へ進入します。"
+          }
+        },
+        {
+          id: 11,
+          pathD: "M 235 76 L 550 76 Q 585 76 626 98 L 892 240 Q 912 251 912 276 L 912 325",
+          localSignals: [],
+          title: { zh: "坂道発進・坡顶斑马线 → 下坡汇入右上斜路", ja: "坂道発進・横断歩道 → 下り坂合流" },
+          maneuver: { zh: "坡道定点停车起步 → 低速下坡合流", ja: "坂道発進 → エンジンブレーキで下り合流" },
+          tip: {
+            zh: "在上坡段完成坂道定点停车与坡道起步（防后溜），过坡顶斑马线后利用发动机制动缓速下坡，确认来车后平滑汇入右上斜路斑马线并沿右外周南下。",
+            ja: "上り坂で停止・坂道発進を行い、頂上の横断歩道を通過。下り坂はエンジンブレーキで減速し、安全確認して右上斜路へ合流します。"
+          }
+        },
+        {
+          ...BUILTIN_MUSEN1.stages[10],
+          id: 12
         }
       ]
     };
@@ -2483,8 +2531,10 @@ window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</d
      * ===================================================================== */
     window.onload = async () => {
       registerCourse(BUILTIN_MUSEN1, { persist: false, activate: false });
+      registerCourse(BUILTIN_MUSEN2, { persist: false, activate: false });
       loadCustomCoursesFromStorage();
-      loadCourseById("musen1");
+      const urlCourseId = new URLSearchParams(window.location.search).get("id");
+      loadCourseById(urlCourseId && coursesMap.has(urlCourseId) ? urlCourseId : "musen1");
       applyLanguageUI();
       requestAnimationFrame(animate);
       await autoDiscoverRepoCourses();
