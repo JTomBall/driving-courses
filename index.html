@@ -1454,7 +1454,6 @@ window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</d
   <!-- Toast 轻量提示 -->
   <div id="toast" class="toast"></div>
 
-  <script src="./courses/road_courses.js"></script>
   <script>
     /* =====================================================================
      * 1. 中日双语 UI 词典
@@ -3334,9 +3333,6 @@ window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</d
     window.onload = async () => {
       registerCourse(BUILTIN_MUSEN1, { persist: false, activate: false });
       registerCourse(BUILTIN_MUSEN2, { persist: false, activate: false });
-      if (Array.isArray(window.BUILTIN_ROAD_COURSES)) {
-        window.BUILTIN_ROAD_COURSES.forEach(c => registerCourse(c, { persist: false, activate: false }));
-      }
       loadCustomCoursesFromStorage();
       const urlCourseId = new URLSearchParams(window.location.search).get("id");
       loadCourseById(urlCourseId && coursesMap.has(urlCourseId) ? urlCourseId : "musen1");
