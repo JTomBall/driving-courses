@@ -1341,8 +1341,10 @@
         <div id="tabGmap" class="tab-pane active">
           <div id="gmapCreatorError" class="error-box"></div>
           <div class="form-row">
-            <input id="gmapNameZh" class="form-input" style="flex:1; min-width:140px;" placeholder="中文名称 (例: 自主経路 Dエリア)" />
-            <input id="gmapNameJa" class="form-input" style="flex:1; min-width:140px;" placeholder="日本語名 (例: 自主経路 Dエリア)" />
+            <input type="file" id="gmapGpxInput" accept=".gpx,application/gpx+xml,text/xml" style="display:none;" />
+            <button id="gmapUploadGpxBtn" class="btn-secondary" type="button">📂 导入 .gpx 轨迹文件</button>
+            <input id="gmapNameZh" class="form-input" style="flex:1; min-width:130px;" placeholder="中文名称 (例: 路上 Aコース)" />
+            <input id="gmapNameJa" class="form-input" style="flex:1; min-width:130px;" placeholder="日本語名 (例: 路上 Aコース)" />
           </div>
           <div class="form-row">
             <input id="gmapSearchInput" class="form-input" style="flex:1; min-width:160px;" placeholder="搜索地名或粘贴 纬度,经度 (例: 岡本台自動車学校 / 36.602,139.946)" />
@@ -1454,6 +1456,7 @@ window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</d
   <!-- Toast 轻量提示 -->
   <div id="toast" class="toast"></div>
 
+  <script src="./courses/road_courses.js"></script>
   <script>
     /* =====================================================================
      * 1. 中日双语 UI 词典
@@ -2357,10 +2360,16 @@ window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</d
         }, 80);
       }
 
-      // 构建完整 Google Maps 导航直链
-      const dirPts = Array.isArray(course.waypoints) && course.waypoints.length >= 2
-        ? [...course.waypoints, course.waypoints[0]]
-        : [geoAllCoords[0], geoAllCoords[geoAllCoords.length - 1]];
+      // 构建完整 Google Maps 导航直链（若末点已临近起点则不重复追加）
+      let dirPts;
+      if (Array.isArray(course.waypoints) && course.waypoints.length >= 2) {
+        const wps = course.waypoints;
+        const first = wps[0], last = wps[wps.length - 1];
+        const closeEnd = haversineM([first.lat, first.lng], [last.lat, last.lng]) < 300;
+        dirPts = closeEnd ? wps : [...wps, first];
+      } else {
+        dirPts = [geoAllCoords[0], geoAllCoords[geoAllCoords.length - 1]];
+      }
       gmapOpenDirLink.href = buildGoogleMapsDirUrl(dirPts);
 
       const kmText = (totalLength / 1000).toFixed(1) + " km";
@@ -3130,6 +3139,65 @@ window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</d
       };
     }
 
+    document.getElementById("gmapUploadGpxBtn").addEventListener("click", () => {
+      document.getElementById("gmapGpxInput").click();
+    });
+
+    document.getElementById("gmapGpxInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const xml = new DOMParser().parseFromString(reader.result, "application/xml");
+          const trkpts = Array.from(xml.getElementsByTagName("trkpt"));
+          if (trkpts.length < 2) {
+            showToast("GPX 中未找到有效轨迹点");
+            return;
+          }
+          const rawCoords = trkpts.map(tp => [
+            Number(parseFloat(tp.getAttribute("lat")).toFixed(5)),
+            Number(parseFloat(tp.getAttribute("lon")).toFixed(5))
+          ]).filter(c => Number.isFinite(c[0]) && Number.isFinite(c[1]));
+          // 适度抽稀保持流畅
+          const step = Math.max(1, Math.floor(rawCoords.length / 180));
+          const coords = rawCoords.filter((_, idx) => idx % step === 0 || idx === rawCoords.length - 1);
+          const baseName = file.name.replace(/\.gpx$/i, "");
+          const nameZh = document.getElementById("gmapNameZh").value.trim() || `GPX 实测路线 (${baseName})`;
+          const nameJa = document.getElementById("gmapNameJa").value.trim() || nameZh;
+          const start = coords[0], end = coords[coords.length - 1];
+          const course = {
+            id: "gpx_" + Date.now(),
+            isBuiltIn: false,
+            backgroundType: "gmap",
+            routeColor: "#2563eb",
+            title: { zh: nameZh, ja: nameJa },
+            center: start,
+            zoom: 13,
+            waypoints: [
+              { code: "S", style: "red", lat: start[0], lng: start[1], name: { zh: "起点 S", ja: "出発 S" }, note: { zh: `${start[0]}, ${start[1]}`, ja: `${start[0]}, ${start[1]}` } },
+              { code: "G", style: "black", lat: end[0], lng: end[1], name: { zh: "终点 G", ja: "到着 G" }, note: { zh: `${end[0]}, ${end[1]}`, ja: `${end[0]}, ${end[1]}` } }
+            ],
+            stages: [{
+              id: 1,
+              coords,
+              streetView: end,
+              title: { zh: nameZh, ja: nameJa },
+              maneuver: { zh: `GPX 实测轨迹（共 ${rawCoords.length} 个采样点）`, ja: `GPX 実測ルート（${rawCoords.length}点）` },
+              tip: { zh: "沿真实 GPX 轨迹回放，可切换卫星图或点击右上角查看 Street View 街景。", ja: "実際のGPX軌跡に沿って再生します。航空写真やストリートビューも確認できます。" }
+            }]
+          };
+          registerCourse(course, { persist: true, activate: true });
+          importModal.classList.remove("open");
+          showToast(I18N[currentLang].toastImported);
+        } catch (err) {
+          showToast("GPX 解析失败");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
     document.getElementById("gmapSearchBtn").addEventListener("click", async () => {
       const q = document.getElementById("gmapSearchInput").value.trim();
       if (!q || !creatorGmap) return;
@@ -3333,6 +3401,9 @@ window.RouteMapApp.registerCourse({ id, title, routePath, stages, signals });</d
     window.onload = async () => {
       registerCourse(BUILTIN_MUSEN1, { persist: false, activate: false });
       registerCourse(BUILTIN_MUSEN2, { persist: false, activate: false });
+      if (Array.isArray(window.BUILTIN_ROAD_COURSES)) {
+        window.BUILTIN_ROAD_COURSES.forEach(c => registerCourse(c, { persist: false, activate: false }));
+      }
       loadCustomCoursesFromStorage();
       const urlCourseId = new URLSearchParams(window.location.search).get("id");
       loadCourseById(urlCourseId && coursesMap.has(urlCourseId) ? urlCourseId : "musen1");
